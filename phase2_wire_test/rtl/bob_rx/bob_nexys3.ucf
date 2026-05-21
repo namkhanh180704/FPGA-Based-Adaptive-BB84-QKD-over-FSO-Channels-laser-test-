@@ -1,0 +1,66 @@
+##############################################################################
+## bob_nexys3.ucf — Pin Constraints for Bob (Receiver)
+## Board: Digilent Nexys 3 (Xilinx Spartan-6 XC6SLX16-CS324)
+##############################################################################
+##
+## VERIFY pins against your board revision's master UCF from Digilent:
+##   https://digilent.com/reference/programmable-logic/nexys-3/start
+##
+## ISE Setup:
+##   1. Add this file as Implementation Constraint File
+##   2. Add "XILINX" to Verilog Macros:
+##      Project > Properties > Verilog > Verilog Macros: XILINX
+##
+##############################################################################
+
+## ---- Clock: 100 MHz ----
+NET "CLK_100MHZ"  LOC = "V10" | IOSTANDARD = LVCMOS33;
+NET "CLK_100MHZ"  TNM_NET = sys_clk_pin;
+TIMESPEC TS_sys_clk_pin = PERIOD sys_clk_pin 100 MHz HIGH 50%;
+
+## ---- Reset: BTNR (active high on Nexys 3) ----
+NET "BTNR"        LOC = "D9"  | IOSTANDARD = LVCMOS33;
+
+## ---- Switches ----
+NET "SW<0>"       LOC = "T10" | IOSTANDARD = LVCMOS33;  # Enable RX
+NET "SW<1>"       LOC = "T9"  | IOSTANDARD = LVCMOS33;
+NET "SW<2>"       LOC = "V9"  | IOSTANDARD = LVCMOS33;
+NET "SW<3>"       LOC = "M8"  | IOSTANDARD = LVCMOS33;
+NET "SW<4>"       LOC = "N8"  | IOSTANDARD = LVCMOS33;
+NET "SW<5>"       LOC = "U8"  | IOSTANDARD = LVCMOS33;
+NET "SW<6>"       LOC = "V8"  | IOSTANDARD = LVCMOS33;
+NET "SW<7>"       LOC = "T5"  | IOSTANDARD = LVCMOS33;
+
+## ---- LEDs ----
+NET "LED<0>"      LOC = "U16" | IOSTANDARD = LVCMOS33;  # bit_idx[0]
+NET "LED<1>"      LOC = "V16" | IOSTANDARD = LVCMOS33;  # bit_idx[1]
+NET "LED<2>"      LOC = "U15" | IOSTANDARD = LVCMOS33;  # bit_idx[2]
+NET "LED<3>"      LOC = "V15" | IOSTANDARD = LVCMOS33;
+NET "LED<4>"      LOC = "M11" | IOSTANDARD = LVCMOS33;  # Sifting
+NET "LED<5>"      LOC = "N11" | IOSTANDARD = LVCMOS33;  # RX active
+NET "LED<6>"      LOC = "R11" | IOSTANDARD = LVCMOS33;  # Signal detect
+NET "LED<7>"      LOC = "T11" | IOSTANDARD = LVCMOS33;  # IDLE (ready)
+
+## ---- USB-UART (to/from PC) ----
+## NOTE: On Nexys 3, USB-UART is directly connected to FPGA
+##       "RX" = FPGA receives from PC, "TX" = FPGA sends to PC
+NET "UART_RX"     LOC = "N17" | IOSTANDARD = LVCMOS33;  # From PC
+NET "UART_TX"     LOC = "N18" | IOSTANDARD = LVCMOS33;  # To PC
+
+## ---- Pmod JA: Quantum Channel (Photodetector) ----
+## JA0 (pin 1) = photodetector digital input
+## JA1 (pin 2) = RX active indicator (debug output)
+NET "JA0"         LOC = "T12" | IOSTANDARD = LVCMOS33;  # Photo-in
+NET "JA1"         LOC = "V12" | IOSTANDARD = LVCMOS33;  # RX active out
+
+## ---- Pmod JB: Classical Channel (UART to/from Alice) ----
+## JB0 (pin 1) = UART RX from Alice (classical basis exchange)
+## JB1 (pin 2) = UART TX to Alice (match mask reply)
+#NET "JB0"         LOC = "M10" | IOSTANDARD = LVCMOS33;  # From Alice
+#NET "JB1"         LOC = "T4"  | IOSTANDARD = LVCMOS33;  # To Alice
+
+## ---- Ring Oscillator Timing Ignore ----
+## TRNG ring oscillators are asynchronous by design.
+## Without this, ISE reports timing errors on these paths.
+NET "*/ro*_chain*" TIG;
+NET "*/trng_core/ro*" TIG;
