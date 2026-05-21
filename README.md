@@ -1,4 +1,4 @@
-# FPGA-Based Adaptive BB84 QKD over FSO Channels
+# FPGA-Based Adaptive BB84 QKD over FSO Channels laser test
 
 ## Overview
 
